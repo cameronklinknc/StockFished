@@ -31,9 +31,13 @@ python launch.py --port 8015     # use a different port
 python launch.py --setup-only    # only download the required files
 ```
 
+On Windows, `python install_shortcut.py` adds Desktop and Start Menu shortcuts
+with the Stockfish icon. Use `--remove` to delete them.
+
 ## Layout
 
 - `launch.py`, `start.bat`, `start.sh`: start the app
+- `install_shortcut.py`: Windows shortcuts, using `app/static/stockfish.ico`
 - `app/setup_deps.py`: downloads and verifies the engines, model and libraries
 - `app/server.py`: static server with cross-origin isolation and a WASM-friendly CSP
 - `app/static/js/engine.js`: UCI wrapper around the Stockfish workers
@@ -63,3 +67,6 @@ this repository:
 
 Opening names (`app/static/openings.json`) are built from
 https://github.com/lichess-org/chess-openings, which is public domain (CC0).
+
+The shortcut icon (`app/static/stockfish.ico`) is the Stockfish logo from
+https://stockfishchess.org.
