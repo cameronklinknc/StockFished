@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Stockfished</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <main class="workspace">
+    <aside class="rail" aria-label="Tools">
+      <h1>Stockfished</h1>
+      <div class="rail-tools">
+        <section class="tiles" aria-label="Board">
+          <button type="button" data-action="flip" title="Flip the board (F)">Flip</button>
+          <button type="button" data-action="reset" title="Reset to the starting position (R)">Reset</button>
+          <button type="button" data-action="editor" title="Set up a position (E)">Editor</button>
+          <button type="button" data-action="pgn" title="Load or copy a game">PGN</button>
+          <button type="button" data-action="openings" title="Browse, load and practice openings (O)">Openings</button>
+          <button type="button" data-action="manual" title="Open the openings manual in its own window (P)">Manual</button>
+          <button type="button" class="wide" data-action="play" title="Play the engine from this position">Play from here</button>
+          <button type="button" class="wide" data-action="challenge" title="Play a level position for a set number of moves, then get graded (C)">Challenge</button>
+        </section>
+        <section aria-labelledby="rail-arrows">
+          <h2 id="rail-arrows">Arrows</h2>
+          <button type="button" data-toggle="bestArrows" aria-pressed="false" title="Arrows for the engine's top moves (A)">Best moves</button>
+          <button type="button" data-action="threat" id="threat" aria-pressed="false" title="What the opponent would play next (X)">Threat</button>
+          <button type="button" data-toggle="maneuverArrows" aria-pressed="false" title="Where a piece is heading over several moves">Piece route</button>
+        </section>
+        <section aria-labelledby="rail-highlights">
+          <h2 id="rail-highlights">Highlights</h2>
+          <button type="button" data-toggle="attacks" aria-pressed="false" title="Squares each piece attacks (H)">Attacked squares</button>
+          <div class="sides" role="group" aria-label="Whose attacked squares to show" hidden>
+            <button type="button" data-side="mine" title="The side at the bottom of the board">Mine</button>
+            <button type="button" data-side="theirs" title="The side at the top of the board">Theirs</button>
+            <button type="button" data-side="both">Both</button>
+          </div>
+          <div class="attack-pieces" data-owner="mine" role="group" aria-label="My pieces to show" hidden></div>
+          <div class="attack-pieces" data-owner="theirs" role="group" aria-label="Their pieces to show" hidden></div>
+          <button type="button" data-toggle="undefended" aria-pressed="false">Undefended</button>
+          <button type="button" data-toggle="pinned" aria-pressed="false">Pinned</button>
+          <button type="button" data-toggle="trapped" aria-pressed="false">Trapped</button>
+          <button type="button" data-toggle="checkable" aria-pressed="false">King checks</button>
+        </section>
+        <section aria-labelledby="rail-display">
+          <h2 id="rail-display">Display</h2>
+          <button type="button" data-toggle="moveAnnotations" aria-pressed="false" title="Move ratings above the pieces (B)">Board icons</button>
+          <button type="button" data-toggle="moveGrades" aria-pressed="false" title="Move ratings and colors in the move list (M)">Move list icons</button>
+          <button type="button" data-toggle="gauge" aria-pressed="false" title="Who is winning, beside the board (G)">Evaluation bar</button>
+        </section>
+      </div>
+      <button type="button" class="rail-settings" data-action="settings" title="All settings and shortcuts (?)">Settings</button>
+    </aside>
+
+    <section class="board-side" aria-label="Board">
+      <div class="gauge" id="gauge" role="img" aria-label="Evaluation"><div id="gauge-fill"></div></div>
+      <div id="board"></div>
+    </section>
+
+    <aside class="panel" aria-label="Analysis">
+      <section class="report" id="report" aria-labelledby="report-title" hidden>
+        <header>
+          <h2 id="report-title">Game review</h2>
+          <button type="button" class="icon-button" data-action="challenge-quit" aria-label="Close review"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </header>
+        <div class="report-body">
+          <div class="coach-row"><span class="coach-face"></span><p class="bubble" id="report-text"></p></div>
+          <div class="graph" id="report-graph" title="Click to jump to a move"></div>
+          <table>
+            <thead><tr><td></td><th scope="col" id="report-you"></th><td class="mid"></td><th scope="col" id="report-them"></th></tr></thead>
+            <tbody id="report-scores"></tbody>
+            <tbody id="report-rows"></tbody>
+          </table>
+          <p class="note" id="report-par"></p>
+        </div>
+        <footer>
+          <button type="button" class="go" data-action="review-start">Start review</button>
+          <div class="report-more">
+            <button type="button" data-action="challenge-again">Same position again</button>
+            <button type="button" data-action="challenge">New challenge</button>
+          </div>
+        </footer>
+      </section>
+
+      <div class="panel-top">
+      <section class="coach" id="coach" aria-label="Game review" hidden>
+        <header>
+          <button type="button" class="icon-button" data-action="review-summary" aria-label="Back to the summary"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+          <h2>Game review</h2>
+          <button type="button" class="icon-button" data-action="challenge-quit" aria-label="Close review"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </header>
+        <div class="coach-row">
+          <span class="coach-face"></span>
+          <div class="bubble">
+            <div class="bubble-head"><span id="coach-icon"></span><b id="coach-title"></b><span class="chip" id="coach-eval"></span></div>
+            <p id="coach-text" role="status"></p>
+          </div>
+        </div>
+        <div class="coach-buttons">
+          <button type="button" id="coach-best" data-action="review-best">Best</button>
+          <button type="button" id="coach-retry" data-action="review-retry">Retry</button>
+          <button type="button" id="coach-key" data-action="review-key" title="Skip to your next key move">Key move</button>
+          <button type="button" class="go" id="coach-next" data-action="review-next">Next</button>
+        </div>
+      </section>
+
+      <section class="engine">
+        <div class="engine-head">
+          <button type="button" class="switch" role="switch" id="engine-switch" aria-label="Engine" data-action="engine"></button>
+          <output id="score" class="score">0.0</output>
+          <div class="engine-meta">
+            <span id="engine-name"></span>
+            <span id="engine-status" role="status"></span>
+          </div>
+          <button type="button" class="tool" data-action="deeper" id="deeper" title="Keep searching without a time limit">Go deeper</button>
+          <button type="button" class="tool" data-action="engine-settings" id="engine-settings-toggle" aria-expanded="false" aria-controls="engine-settings">Tune</button>
+        </div>
+        <div class="engine-settings" id="engine-settings" hidden>
+          <label for="flavor">Engine</label>
+          <select id="flavor"></select>
+          <span></span>
+          <label for="accuracy">Target accuracy</label>
+          <input type="range" id="accuracy" min="50" max="100" step="5" aria-describedby="accuracy-note">
+          <output id="accuracy-out" for="accuracy"></output>
+          <p class="note" id="accuracy-note"></p>
+          <label for="time">Search time</label>
+          <input type="range" id="time" min="0" step="1">
+          <output id="time-out" for="time"></output>
+          <label for="lines">Multiple lines</label>
+          <input type="range" id="lines" min="1" max="5" step="1">
+          <output id="lines-out" for="lines"></output>
+          <label for="threads">Threads</label>
+          <input type="range" id="threads" min="1" step="1">
+          <output id="threads-out" for="threads"></output>
+          <label for="memory">Memory</label>
+          <input type="range" id="memory" min="4" max="9" step="1">
+          <output id="memory-out" for="memory"></output>
+        </div>
+        <ol class="lines" id="pv" aria-label="Engine lines"></ol>
+      </section>
+
+      <section class="playing" id="playing" hidden>
+        <p id="playing-text"></p>
+        <button type="button" data-action="stop-play">Stop and analyze</button>
+      </section>
+
+      <section class="challenge" id="challenge" aria-label="Challenge" hidden>
+        <h2 id="challenge-title"></h2>
+        <p id="challenge-text" role="status"></p>
+        <progress id="challenge-progress" aria-label="Challenge progress"></progress>
+        <div class="row">
+          <button type="button" class="primary" id="challenge-grade" data-action="challenge-grade">Grade my moves</button>
+          <button type="button" id="challenge-finish" data-action="challenge-finish">Finish now</button>
+          <button type="button" id="challenge-quit" data-action="challenge-quit"></button>
+          <button type="button" id="challenge-back" data-action="challenge-back">Back to my game</button>
+        </div>
+      </section>
+
+      <section class="drill" id="drill" aria-label="Opening practice" hidden>
+        <h2 id="drill-title"></h2>
+        <p id="drill-text" role="status"></p>
+        <div class="row">
+          <button type="button" class="primary" id="drill-again" data-action="drill-again">Try without hints</button>
+          <button type="button" id="drill-hints" data-action="drill-hints">Hide hints</button>
+          <button type="button" id="drill-stop" data-action="drill-stop">Stop</button>
+          <button type="button" id="drill-back" data-action="drill-back">Back to my game</button>
+        </div>
+      </section>
+
+      <button type="button" class="opening" id="opening" data-action="opening" title="See this opening in the library" hidden>
+        <span><b id="opening-name"></b> <span id="opening-variation"></span></span>
+        <span id="opening-eco"></span>
+      </button>
+
+      <section class="review" id="review-bar" hidden>
+        <button type="button" data-action="review" id="review">Review game</button>
+        <span id="review-summary" role="status"></span>
+      </section>
+
+      <section class="side-line" id="side-line" hidden>
+        <span id="side-line-text" role="status"></span>
+        <button type="button" data-action="main-line">Back to original</button>
+      </section>
+
+      </div>
+
+      <div class="panel-moves">
+      <section class="moves" id="moves" aria-label="Moves" tabindex="-1"></section>
+
+      <div class="graph" id="graph" title="Click to jump to a move" hidden></div>
+
+      <nav class="stepper" aria-label="Step through moves">
+        <button type="button" data-action="first" aria-label="First move"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5l-9 7 9 7z"/></svg></button>
+        <button type="button" data-action="prev" aria-label="Previous move"><svg viewBox="0 0 24 24"><path d="M16 5l-9 7 9 7z"/></svg></button>
+        <button type="button" data-action="next" aria-label="Next move"><svg viewBox="0 0 24 24"><path d="M8 5l9 7-9 7z"/></svg></button>
+        <button type="button" data-action="last" aria-label="Last move"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l9 7-9 7z"/></svg></button>
+      </nav>
+      <form class="fen" id="fen-form">
+        <label for="fen">FEN</label>
+        <input id="fen" spellcheck="false" autocomplete="off">
+        <button type="button" data-action="copy-fen">Copy</button>
+      </form>
+      </div>
+    </aside>
+  </main>
+
+  <div class="popup" id="move-menu" role="menu" hidden>
+    <button type="button" role="menuitem" data-tree="promote">Move variation up</button>
+    <button type="button" role="menuitem" data-tree="main">Make main line</button>
+    <button type="button" role="menuitem" data-tree="remove">Delete from here</button>
+  </div>
+  <div class="toast" id="toast" role="status" hidden><span id="toast-text"></span><button type="button" id="toast-undo" hidden>Undo</button></div>
+
+  <dialog id="settings" aria-labelledby="settings-title">
+    <header><h2 id="settings-title">Settings</h2><button type="button" data-close>Close</button></header>
+    <div class="settings-grid">
+      <div id="settings-toggles"></div>
+      <section>
+        <h3>Keyboard shortcuts</h3>
+        <dl id="shortcuts"></dl>
+        <button type="button" id="more-shortcuts" aria-expanded="false">Show all shortcuts</button>
+      </section>
+    </div>
+  </dialog>
+
+  <dialog id="openings" aria-labelledby="openings-title">
+    <header><h2 id="openings-title">Openings</h2><button type="button" data-close>Close</button></header>
+    <div class="openings-grid">
+      <div class="openings-side">
+        <input type="search" id="openings-search" autofocus placeholder="Search all openings" aria-label="Search all openings" autocomplete="off" spellcheck="false">
+        <div class="openings-list" id="openings-list"></div>
+      </div>
+      <div class="opening-view">
+        <div class="opening-main">
+          <button type="button" class="opening-preview" id="opening-replay" title="Play the moves again" aria-label="Play the moves again"><span id="opening-board"></span></button>
+          <div class="opening-info">
+            <h3 id="opening-title"></h3>
+            <p class="note" id="opening-detail"></p>
+            <p id="opening-idea"></p>
+            <p class="opening-moves" id="opening-moves"></p>
+            <label>Your side
+              <select id="opening-side"><option value="w">White</option><option value="b">Black</option></select>
+            </label>
+            <div class="row">
+              <button type="button" class="primary" id="opening-practise">Practice</button>
+              <button type="button" id="opening-show">Show on board</button>
+            </div>
+          </div>
+        </div>
+        <h3 id="opening-variations-title"></h3>
+        <div class="openings-list" id="opening-variations"></div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="editor" aria-labelledby="editor-title">
+    <header><h2 id="editor-title">Board editor</h2><button type="button" data-close>Close</button></header>
+    <div class="editor-grid">
+      <div id="editor-board"></div>
+      <div class="editor-tools">
+        <div class="palette" id="palette" role="radiogroup" aria-label="Piece to place"></div>
+        <label>Side to move
+          <select id="editor-turn"><option value="w">White</option><option value="b">Black</option></select>
+        </label>
+        <fieldset id="editor-castling">
+          <legend>Castling</legend>
+          <label><input type="checkbox" value="K"> White O-O</label>
+          <label><input type="checkbox" value="Q"> White O-O-O</label>
+          <label><input type="checkbox" value="k"> Black O-O</label>
+          <label><input type="checkbox" value="q"> Black O-O-O</label>
+        </fieldset>
+        <div class="row">
+          <button type="button" id="editor-start">Starting position</button>
+          <button type="button" id="editor-clear">Clear</button>
+        </div>
+        <p class="error" id="editor-error" role="alert"></p>
+        <button type="button" class="primary" id="editor-load">Analyze this position</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog id="play" aria-labelledby="play-title">
+    <header><h2 id="play-title">Play from here</h2><button type="button" data-close>Close</button></header>
+    <form id="play-form" class="stack">
+      <label>Your side
+        <select id="play-side"><option value="w">White</option><option value="b">Black</option></select>
+      </label>
+      <label>Opponent rating
+        <select id="play-elo">
+          <option value="400">400</option>
+          <option value="500">500</option>
+          <option value="625" selected>625</option>
+          <option value="750">750</option>
+          <option value="1000">1000</option>
+          <option value="1250">1250</option>
+          <option value="1500">1500</option>
+          <option value="2000">2000</option>
+          <option value="2500">2500</option>
+          <option value="0">Stockfish, full strength</option>
+        </select>
+      </label>
+      <button class="primary">Start playing</button>
+    </form>
+  </dialog>
+
+  <dialog id="challenge-setup" aria-labelledby="challenge-setup-title">
+    <header><h2 id="challenge-setup-title">New challenge</h2><button type="button" data-close>Close</button></header>
+    <form id="challenge-form" class="stack">
+      <p class="note">Take over a level game partway through, play your moves without engine help, then get a grade and a review.</p>
+      <fieldset id="challenge-fields" class="challenge-fields">
+        <label for="challenge-opening">Opening</label>
+        <select id="challenge-opening" name="opening"></select>
+        <label for="challenge-side">Your side</label>
+        <select id="challenge-side" name="side"><option value="w">White</option><option value="b">Black</option><option value="random">Random</option></select>
+        <label for="challenge-in">Moves already played</label>
+        <input type="range" id="challenge-in" name="movesIn" min="4" max="40" value="12">
+        <output id="challenge-in-out" for="challenge-in"></output>
+        <label for="challenge-length">Moves you play</label>
+        <input type="range" id="challenge-length" name="toPlay" min="5" max="40" value="15">
+        <output id="challenge-length-out" for="challenge-length"></output>
+        <label for="challenge-elo">Opponent rating</label>
+        <input type="range" id="challenge-elo" name="elo" min="200" max="2700" step="25" value="575" aria-describedby="challenge-elo-note">
+        <output id="challenge-elo-out" for="challenge-elo"></output>
+        <div class="levels" role="group" aria-label="Common ratings">
+          <button type="button" data-level="400">400</button>
+          <button type="button" data-level="500">500</button>
+          <button type="button" data-level="625">625</button>
+          <button type="button" data-level="750">750</button>
+          <button type="button" data-level="1000">1000</button>
+          <button type="button" data-level="1500">1500</button>
+        </div>
+        <p class="note" id="challenge-elo-note">Plays like a person with this Chess.com blitz rating, mistakes included.</p>
+        <button class="primary">Start challenge</button>
+      </fieldset>
+      <p class="note" id="challenge-status" role="status"></p>
+      <p class="error" id="challenge-error" role="alert"></p>
+    </form>
+    <section class="challenge-past" id="challenge-past" hidden>
+      <h3>Recent challenges</h3>
+      <ul id="challenge-past-list"></ul>
+    </section>
+  </dialog>
+
+  <dialog id="pgn" aria-labelledby="pgn-title">
+    <header><h2 id="pgn-title">PGN</h2><button type="button" data-close>Close</button></header>
+    <form id="pgn-form" class="stack">
+      <label for="pgn-text">Paste a game to load it, or copy the current one.</label>
+      <textarea id="pgn-text" rows="12" spellcheck="false"></textarea>
+      <p class="error" id="pgn-error" role="alert"></p>
+      <div class="row">
+        <button class="primary">Load game</button>
+        <button type="button" data-action="copy-pgn">Copy</button>
+        <button type="button" data-action="reset">New analysis</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

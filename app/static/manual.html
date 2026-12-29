@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Openings manual</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <link rel="stylesheet" href="/manual.css">
+  <script type="module" src="/js/manual.js"></script>
+</head>
+<body class="manual">
+  <header class="m-head">
+    <button type="button" id="contents">Contents</button>
+    <input type="search" id="search" placeholder="Search openings" aria-label="Search openings" autocomplete="off" spellcheck="false">
+    <label class="m-follow" title="Turn to the page for whatever is on the main board">Follow board
+      <input type="checkbox" class="switch" role="switch" id="follow">
+    </label>
+  </header>
+  <p class="m-status" id="status" role="status" hidden></p>
+
+  <div class="m-layout" id="layout">
+    <div id="board"></div>
+    <section class="m-info" aria-label="Opening">
+      <h1 id="title"></h1>
+      <p class="note" id="detail"></p>
+      <p id="idea"></p>
+      <p class="opening-moves" id="moves"></p>
+      <p class="note" id="beyond"></p>
+      <div class="row" id="buttons">
+        <button type="button" id="back" title="Take back a move (left arrow)">Back</button>
+        <button type="button" id="next" title="Play the main reply (right arrow)">Next</button>
+        <button type="button" class="primary" id="practice">Practice</button>
+        <button type="button" id="show">Show on board</button>
+      </div>
+    </section>
+
+    <main class="m-panel" id="panel">
+      <div id="results" hidden></div>
+
+      <div id="home" hidden>
+        <div class="m-tabs" role="group" aria-label="White's first move">
+          <button type="button" data-first="e4">1. e4</button>
+          <button type="button" data-first="d4">1. d4</button>
+          <button type="button" data-first="other">Other</button>
+        </div>
+        <div class="m-chapters" id="chapters"></div>
+      </div>
+
+      <div id="line" hidden>
+        <section id="replies-section">
+          <h2 id="replies-title"></h2>
+          <p class="note" id="replies-note"></p>
+          <div class="m-replies" id="replies"></div>
+        </section>
+        <section id="variations-section">
+          <details id="variations-fold">
+            <summary id="variations-title"></summary>
+            <input type="search" id="filter" aria-label="Search variations by name" autocomplete="off" spellcheck="false">
+            <div class="m-list" id="variations"></div>
+          </details>
+        </section>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
